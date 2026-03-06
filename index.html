@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0D2B3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quiz Hygiène GRETA">
+<title>Quiz Hygiène & Nettoyage – GRETA</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A1E2A;--dk:#0D2B3E;--navy:#1A4A6B;--ocean:#2272A8;
+  --sky:#5BA3CC;--mist:#D6EAF5;--cream:#F4F9FC;--paper:#FAFCFE;
+  --green:#1A5C2E;--greenlt:#EDF5EF;
+  --red:#A02020;--redlt:#FBEAE8;
+  --amber:#C97D2E;--amberlt:#FEF3E2;
+  --border:#C8DDE9;--muted:#5A7A8A;
+  --sh:0 2px 16px rgba(13,43,62,.10);--r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overscroll-behavior:none;}
+
+header{background:var(--dk);overflow:hidden;position:relative;}
+header::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent,transparent 18px,rgba(255,255,255,.018) 18px,rgba(255,255,255,.018) 19px);}
+.hi{display:flex;flex-direction:column;align-items:center;padding:20px 18px 0;text-align:center;position:relative;z-index:1;}
+.logo-pill{display:inline-flex;align-items:center;gap:5px;background:var(--ocean);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 13px;border-radius:20px;margin-bottom:9px;}
+header h1{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:900;color:#fff;line-height:1.2;margin-bottom:2px;}
+header p{font-size:.77rem;color:rgba(255,255,255,.6);font-weight:500;padding-bottom:18px;}
+.hstripe{height:4px;background:linear-gradient(90deg,#0D2B3E,var(--ocean),var(--sky),var(--ocean),#0D2B3E);}
+
+.prog-wrap{background:var(--ink);padding:8px 18px 11px;display:none;}
+.prog-row{display:flex;justify-content:space-between;color:rgba(255,255,255,.55);font-size:.7rem;font-weight:600;margin-bottom:5px;}
+.prog-track{background:rgba(255,255,255,.1);border-radius:8px;height:5px;overflow:hidden;}
+.prog-bar{background:linear-gradient(90deg,var(--navy),var(--sky));height:100%;border-radius:8px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+
+main{max-width:580px;margin:0 auto;padding:14px 13px 80px;}
+
+.card{background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);padding:20px 17px;animation:up .3s ease;}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+
+.th-badge{display:inline-flex;align-items:center;gap:5px;font-size:.67rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 10px;border-radius:16px;color:#fff;margin-bottom:10px;}
+.q-num{font-size:.7rem;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;}
+.q-text{font-size:1rem;font-weight:600;line-height:1.5;color:var(--ink);margin-bottom:16px;white-space:pre-line;}
+
+.opts{display:flex;flex-direction:column;gap:7px;}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border:2px solid var(--border);border-radius:10px;background:var(--cream);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:500;color:var(--ink);text-align:left;width:100%;}
+.opt:hover:not(:disabled){border-color:var(--ocean);background:var(--mist);}
+.opt:active{transform:scale(.985);}
+.ltr{min-width:24px;height:24px;border-radius:50%;background:var(--paper);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:var(--navy);flex-shrink:0;margin-top:1px;}
+.opt.ok{border-color:var(--green);background:var(--greenlt);}
+.opt.ok .ltr{background:var(--green);border-color:var(--green);color:#fff;}
+.opt.ko{border-color:var(--red);background:var(--redlt);}
+.opt.ko .ltr{background:var(--red);border-color:var(--red);color:#fff;}
+.opt.show-ok{border-color:#2A7A4B;background:var(--greenlt);opacity:.75;}
+.opt.show-ok .ltr{background:#2A7A4B;border-color:#2A7A4B;color:#fff;}
+.opt:disabled{cursor:default;}
+
+.vf{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.vfbtn{padding:14px 8px;border:2px solid var(--border);border-radius:10px;background:var(--cream);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;color:var(--ink);text-align:center;transition:all .15s;}
+.vfbtn .vi{font-size:1.7rem;display:block;margin-bottom:2px;}
+.vfbtn:hover:not(:disabled){border-color:var(--ocean);background:var(--mist);}
+.vfbtn:disabled{cursor:default;}
+.vfbtn.ok{border-color:var(--green);background:var(--greenlt);}
+.vfbtn.ko{border-color:var(--red);background:var(--redlt);}
+.vfbtn.show-ok{border-color:#2A7A4B;background:var(--greenlt);opacity:.75;}
+
+.fb{margin-top:11px;padding:10px 12px;border-radius:9px;font-size:.84rem;font-weight:500;line-height:1.5;display:none;animation:pop .2s ease;}
+.fb.on{display:block;}
+.fb.ok{background:var(--greenlt);color:#1A3C22;border-left:3px solid var(--green);}
+.fb.ko{background:var(--redlt);color:#6A1A1A;border-left:3px solid var(--red);}
+.fb strong{font-weight:700;}
+.expl{margin-top:3px;font-size:.8rem;opacity:.85;}
+
+.nxt{width:100%;margin-top:12px;padding:13px;background:var(--dk);color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;display:none;box-shadow:0 3px 12px rgba(13,43,62,.3);transition:transform .12s;}
+.nxt.on{display:block;animation:up .25s ease;}
+.nxt:active{transform:scale(.97);}
+
+/* HOME */
+.home{background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);padding:24px 18px;margin-top:14px;}
+.home-icon{font-size:2.8rem;display:block;text-align:center;margin-bottom:10px;}
+.home h2{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:900;color:var(--navy);text-align:center;margin-bottom:5px;}
+.home-sub{text-align:center;color:var(--muted);font-size:.84rem;font-weight:500;margin-bottom:16px;line-height:1.5;}
+.field-label{font-size:.82rem;font-weight:600;color:var(--ink);margin-bottom:5px;display:block;}
+.field{width:100%;padding:11px 13px;border:2px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:500;color:var(--ink);background:var(--cream);outline:none;transition:border-color .18s;margin-bottom:11px;}
+.field:focus{border-color:var(--ocean);}
+.field-err{color:var(--red);font-size:.78rem;font-weight:600;margin-top:-7px;margin-bottom:9px;display:none;}
+.th-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px;}
+.th-item{display:flex;align-items:center;gap:7px;padding:9px 11px;background:var(--cream);border-radius:9px;font-size:.76rem;font-weight:600;color:var(--ink);border:1px solid var(--border);line-height:1.3;}
+.th-item .ic{font-size:1.1rem;flex-shrink:0;}
+.go-btn{width:100%;padding:14px;background:var(--dk);color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.98rem;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(13,43,62,.25);transition:transform .12s;}
+.go-btn:active{transform:scale(.97);}
+
+/* RÉSULTATS */
+.res-card{background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);padding:22px 17px;margin-top:14px;text-align:center;}
+.ring{width:108px;height:108px;border-radius:50%;margin:0 auto 13px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring .rn{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:900;color:#fff;line-height:1;}
+.ring .rl{font-size:.68rem;color:rgba(255,255,255,.8);font-weight:600;margin-top:1px;}
+.name-tag{display:inline-block;background:var(--cream);border:1.5px solid var(--border);border-radius:16px;padding:3px 11px;font-size:.8rem;font-weight:600;margin-bottom:12px;}
+.res-card h2{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:900;color:var(--navy);margin-bottom:3px;}
+.res-sub{color:var(--muted);font-size:.82rem;font-weight:500;margin-bottom:15px;line-height:1.4;}
+.th-results{display:flex;flex-direction:column;gap:7px;margin-bottom:18px;text-align:left;}
+.th-row{padding:9px 12px;border-radius:9px;background:var(--cream);border:1px solid var(--border);}
+.th-top{display:flex;justify-content:space-between;margin-bottom:3px;}
+.th-name{font-size:.78rem;font-weight:700;color:var(--ink);}
+.th-sc{font-size:.78rem;font-weight:700;color:var(--navy);}
+.bar{background:var(--border);border-radius:5px;height:5px;overflow:hidden;}
+.bf{height:100%;border-radius:5px;}
+.bf.g{background:linear-gradient(90deg,var(--green),#3EA065);}
+.bf.m{background:linear-gradient(90deg,var(--amber),#E8A83E);}
+.bf.l{background:linear-gradient(90deg,var(--red),#D05050);}
+
+.email-prompt{background:var(--mist);border:1.5px solid var(--sky);border-radius:10px;padding:12px 14px;margin-bottom:12px;text-align:left;}
+.email-prompt p{font-size:.82rem;font-weight:600;color:var(--dk);line-height:1.45;}
+.email-btn{width:100%;padding:13px;background:var(--navy);color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:9px;box-shadow:0 3px 12px rgba(26,74,107,.25);transition:transform .12s;}
+.email-btn:active{transform:scale(.97);}
+.restart-btn{width:100%;padding:12px;background:var(--cream);color:var(--ink);border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;margin-top:8px;}
+
+@media(max-width:360px){header h1{font-size:1.2rem;}.q-text{font-size:.93rem;}.th-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hi">
+    <div class="logo-pill">🧼 GRETA</div>
+    <h1>Hygiène & Nettoyage</h1>
+    <p>Évaluation technique – Commis de cuisine · 20 questions</p>
+  </div>
+  <div class="hstripe"></div>
+</header>
+
+<div class="prog-wrap" id="prog-wrap">
+  <div class="prog-row"><span id="prog-txt">Question 1 / 20</span><span id="prog-pct">0 %</span></div>
+  <div class="prog-track"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+</div>
+
+<main>
+
+<!-- ACCUEIL -->
+<div id="s-home">
+  <div class="home">
+    <span class="home-icon">🫧</span>
+    <h2>Quiz Hygiène & Nettoyage</h2>
+    <p class="home-sub">20 questions sur les procédures de nettoyage, l'hygiène personnelle, la sécurité alimentaire et le plan de maîtrise sanitaire.</p>
+    <label class="field-label" for="inp-name">👤 Votre prénom et nom :</label>
+    <input class="field" id="inp-name" type="text" placeholder="Ex : Maria Garcia" autocomplete="name" maxlength="60">
+    <div class="field-err" id="name-err">Merci d'indiquer votre prénom et nom.</div>
+    <div class="th-grid">
+      <div class="th-item"><span class="ic">🧹</span>Nettoyage & Désinfection<br><small style="opacity:.65;font-size:.7rem">6 questions</small></div>
+      <div class="th-item"><span class="ic">🙌</span>Hygiène personnelle<br><small style="opacity:.65;font-size:.7rem">5 questions</small></div>
+      <div class="th-item"><span class="ic">🌡️</span>Sécurité alimentaire<br><small style="opacity:.65;font-size:.7rem">5 questions</small></div>
+      <div class="th-item"><span class="ic">📋</span>PMS & Contrôles<br><small style="opacity:.65;font-size:.7rem">4 questions</small></div>
+    </div>
+    <button class="go-btn" onclick="tryStart()">▶ Commencer l'évaluation</button>
+  </div>
+</div>
+
+<!-- QUESTION -->
+<div id="s-question" style="display:none">
+  <div class="th-badge" id="th-badge"><span>●</span>&nbsp;<span id="th-lbl">Thème</span></div>
+  <div class="card">
+    <div class="q-num" id="q-num"></div>
+    <div class="q-text" id="q-text"></div>
+    <div id="q-opts"></div>
+    <div class="fb" id="fb"></div>
+    <button class="nxt" id="nxt" onclick="nextQ()">Continuer →</button>
+  </div>
+</div>
+
+<!-- RÉSULTATS -->
+<div id="s-results" style="display:none">
+  <div class="res-card">
+    <div class="ring" id="ring">
+      <span class="rn" id="r-score">0/20</span><span class="rl">Score</span>
+    </div>
+    <div class="name-tag" id="r-name">👤 Nom</div>
+    <h2 id="r-title">—</h2>
+    <p class="res-sub" id="r-msg"></p>
+    <div class="th-results" id="th-results"></div>
+    <div class="email-prompt">
+      <p>📧 Envoyez vos résultats à votre formateur en cliquant sur le bouton ci-dessous. Votre messagerie s'ouvrira automatiquement avec le récapitulatif pré-rempli.</p>
+      <button class="email-btn" onclick="sendEmail()">Envoyer mes résultats par e-mail</button>
+    </div>
+    <button class="restart-btn" onclick="restart()">🔄 Recommencer</button>
+  </div>
+</div>
+
+</main>
+
+<script>
+var EMAIL = 'r.fabbri@fjt-tarbes.fr';
+
+var TH = {
+  T1:{ n:'Nettoyage & Désinfection', ic:'🧹', bg:'#1A3A5C' },
+  T2:{ n:'Hygiène personnelle',      ic:'🙌', bg:'#1A5C3A' },
+  T3:{ n:'Sécurité alimentaire',     ic:'🌡️', bg:'#5C1A1A' },
+  T4:{ n:'PMS & Contrôles',          ic:'📋', bg:'#3A1A5C' },
+};
+
+var QS = [
+
+  // T1 – Nettoyage & Désinfection (6 questions)
+  { th:'T1', t:'vf',
+    q:'VRAI ou FAUX ?\n\nNettoyer une surface avec un détergent seul est suffisant pour garantir sa sécurité microbiologique — si la surface est visuellement propre, aucun pathogène ne subsiste.',
+    a:false,
+    e:'FAUX. Le nettoyage (détergent) élimine les salissures visibles mais ne détruit pas tous les micro-organismes. La désinfection (biocide) est une étape distincte et obligatoire. Nettoyer propre ≠ désinfecté.' },
+
+  { th:'T1', t:'qcm',
+    q:'Quel est l\'ordre correct des 5 étapes du protocole standard de nettoyage-désinfection d\'un plan de travail ?',
+    o:['Désinfection → Rinçage → Détergent → Rinçage → Séchage',
+       'Pré-rinçage (eau froide) → Détergent + brossage → Rinçage → Désinfectant (temps de contact) → Rinçage final',
+       'Détergent → Désinfectant → Rinçage unique → Séchage',
+       'Désinfectant → Rinçage → Détergent → Rinçage → Séchage'],
+    a:1,
+    e:'Le protocole en 5 étapes : 1. Pré-rinçage à l\'eau FROIDE (l\'eau chaude fixe les protéines). 2. Détergent + action mécanique. 3. Rinçage abondant. 4. Désinfectant (respecter le temps de contact). 5. Rinçage final. L\'ordre est impératif : un désinfectant appliqué sur une surface sale est inefficace.' },
+
+  { th:'T1', t:'qcm',
+    q:'Un détergent est livré avec une préconisation de dilution à 2 %. Vous devez préparer 5 litres de solution. Quelle quantité de produit concentré faut-il ?',
+    o:['500 ml', '200 ml', '100 ml', '50 ml'],
+    a:2,
+    e:'Calcul : 2 % de 5 000 ml = 0,02 × 5 000 = 100 ml. Respecter les dilutions est essentiel : trop dilué = inefficace, trop concentré = corrosif et laisse des résidus sur les surfaces en contact avec les aliments.' },
+
+  { th:'T1', t:'qcm',
+    q:'Dans l\'ordre de nettoyage d\'une cuisine après le service, quelle règle s\'applique aux surfaces hautes et basses ?',
+    o:['Toujours commencer par le haut (hottes, étagères, plans de travail) puis finir par le sol — les projections tombent vers le bas','Toujours commencer par le sol pour ne pas le salir ensuite','L\'ordre n\'a aucune importance si on utilise le bon produit','Commencer par les appareils électroménagers, terminer par les murs'],
+    a:0,
+    e:'La règle universelle est "du haut vers le bas" : hottes, étagères, plans de travail, équipements, puis sol. Le sol récupère toutes les projections tombées pendant les étapes précédentes. Faire l\'inverse revient à recontaminer les surfaces déjà nettoyées.' },
+
+  { th:'T1', t:'vf',
+    q:'VRAI ou FAUX ?\n\nUne éponge classique peut être utilisée en cuisine professionnelle pour nettoyer les plans de travail à condition d\'être rincée à l\'eau chaude après chaque utilisation.',
+    a:false,
+    e:'FAUX. Les éponges sont formellement déconseillées : leur structure poreuse héberge jusqu\'à 54 milliards de bactéries par cm³. En cuisine professionnelle : lavettes à usage unique ou lavettes textiles désinfectées à 60°C au lave-linge, changées à chaque tâche.' },
+
+  { th:'T1', t:'qcm',
+    q:'Quelle est la fréquence minimale de nettoyage et désinfection complet d\'une chambre froide positive en restauration commerciale ?',
+    o:['Une fois par mois','Une fois par semaine minimum, avec nettoyage quotidien des déversements et des joints de porte','Uniquement lors des contrôles sanitaires','Une fois par trimestre si la chambre paraît propre'],
+    a:1,
+    e:'Les chambres froides exigent un nettoyage des projections quotidien et un nettoyage-désinfection complet hebdomadaire minimum. À chaque nettoyage complet : éteindre, vider, nettoyer les grilles de ventilation, désinfecter, rincer, sécher avant de remettre en service.' },
+
+  // T2 – Hygiène personnelle (5 questions)
+  { th:'T2', t:'qcm',
+    q:'Quelle est la technique correcte et la durée minimale d\'un lavage des mains efficace en cuisine professionnelle ?',
+    o:['Rinçage rapide à l\'eau froide, 5 secondes suffit','Savon bactéricide + frottage de toutes les surfaces (dos, paumes, entre les doigts, ongles) pendant au moins 20-30 secondes + rinçage abondant + séchage papier jetable','Gel hydroalcoolique seul, 3 secondes — équivalent au lavage','Savon ordinaire 10 secondes si les mains sont visuellement propres'],
+    a:1,
+    e:'Lavage efficace : 1. Mouiller. 2. Savon bactéricide. 3. Frottage minutieux 20-30 secondes (dos, paumes, espaces interdigitaux, poignets, ongles). 4. Rinçage à l\'eau tiède. 5. Séchage avec essuie-mains jetable. Le gel hydroalcoolique est un complément, pas un substitut : il n\'élimine pas la graisse et les souillures.' },
+
+  { th:'T2', t:'vf',
+    q:'VRAI ou FAUX ?\n\nUn commis qui a des symptômes gastro-intestinaux légers (nausées, légère diarrhée) peut continuer à travailler en cuisine s\'il porte des gants et un masque.',
+    a:false,
+    e:'FAUX. Les symptômes gastro-intestinaux sont une contre-indication absolue au travail en cuisine, même avec EPI. Les germes (norovirus, salmonelle) se transmettent malgré les gants. Le salarié doit être écarté et ne peut reprendre qu\'après 48h sans symptômes selon la réglementation HCR.' },
+
+  { th:'T2', t:'qcm',
+    q:'Parmi ces situations, lesquelles imposent un lavage des mains OBLIGATOIRE ? (réponse la plus complète)',
+    o:['Uniquement avant de toucher des aliments crus','Avant la prise de poste, après chaque changement de tâche (cru → cuit), après contact avec les déchets, après avoir éternué/toussé, après passage aux toilettes, après manipulation de produits chimiques','Seulement après passage aux toilettes et avant manipulation de viande','Trois fois par service suffit si on porte des gants en continu'],
+    a:1,
+    e:'Les situations obligatoires sont nombreuses : prise de poste, retour de pause, changement de tâche, contact avec déchets/poubelles, éternuements/toux, passage aux toilettes, manipulation de produits chimiques. Les gants ne dispensent PAS du lavage — ils se contaminent eux aussi.' },
+
+  { th:'T2', t:'vf',
+    q:'VRAI ou FAUX ?\n\nLes ongles doivent être courts, propres et sans vernis en cuisine professionnelle — le vernis, même transparent, est interdit car il peut s\'émietter dans les aliments.',
+    a:true,
+    e:'VRAI. La réglementation impose des ongles courts et propres. Le vernis (y compris transparent) et les faux ongles sont interdits car ils peuvent s\'écailler et contaminer physiquement les préparations. Cette règle fait partie des bonnes pratiques d\'hygiène personnelle codifiées dans les guides sectoriels.' },
+
+  { th:'T2', t:'qcm',
+    q:'Une coupure sur la main d\'un commis en cuisine : quelle est la procédure correcte ?',
+    o:['Pansement bleu détectable + gant à usage unique par-dessus — le bleu est obligatoire car visible dans les préparations claires et détectable aux détecteurs de métaux','Un pansement ordinaire couleur chair est suffisant','Il n\'est pas nécessaire de couvrir si la plaie est petite et sèche','Porter uniquement le gant sans pansement pour une meilleure mobilité'],
+    a:0,
+    e:'Procédure réglementaire : 1. Désinfecter la plaie. 2. Pansement BLEU (couleur détectable dans les aliments, contient une bandelette métallique détectable). 3. Gant à usage unique par-dessus. Si le pansement est retrouvé dans une préparation, le lot entier est à jeter.' },
+
+  // T3 – Sécurité alimentaire (5 questions)
+  { th:'T3', t:'qcm',
+    q:'La "zone de danger" bactériologique désigne la plage de températures où les bactéries pathogènes se multiplient le plus rapidement. Quelle est cette plage ?',
+    o:['0°C à 37°C', '-18°C à 0°C', '37°C à 100°C', '4°C à 63°C'],
+    a:3,
+    e:'La zone de danger est 4°C – 63°C. Dans cette plage, une bactérie peut doubler toutes les 20 minutes dans des conditions optimales. En dessous de 4°C, la multiplication ralentit. Au-dessus de 63°C, la plupart des bactéries pathogènes sont détruites. Objectif HACCP : ne jamais maintenir un aliment dans cette zone plus de 2h.' },
+
+  { th:'T3', t:'vf',
+    q:'VRAI ou FAUX ?\n\nLe vinaigre blanc ménager est un désinfectant alimentaire reconnu et peut remplacer les biocides agréés pour la désinfection des surfaces en contact avec les aliments.',
+    a:false,
+    e:'FAUX. Le vinaigre blanc est un nettoyant acide (détartrant) mais n\'est pas un désinfectant au sens réglementaire. Il ne détruit pas les bactéries pathogènes de façon fiable et n\'a pas d\'homologation biocide. Seuls les produits portant la mention "biocide" avec numéro d\'enregistrement sont autorisés.' },
+
+  { th:'T3', t:'qcm',
+    q:'Quel est le délai réglementaire maximal pour refroidir un plat chaud préparé à l\'avance, en passant de 63°C à moins de 10°C ?',
+    o:['6 heures à l\'air libre','Moins de 2 heures — via une cellule de refroidissement rapide ou un bain de glace','La nuit entière au réfrigérateur normal est autorisée (jusqu\'à 8h)','4 heures en chambre froide positive'],
+    a:1,
+    e:'La réglementation impose le passage de 63°C à moins de 10°C en moins de 2 heures. Méthode : cellule de refroidissement rapide, ou bain d\'eau glacée avec agitation. Mettre un plat chaud directement au réfrigérateur est interdit : cela élève la température interne de l\'appareil et crée de la condensation.' },
+
+  { th:'T3', t:'qcm',
+    q:'Laquelle de ces situations constitue un exemple typique de contamination croisée ?',
+    o:['Utiliser la même planche à découper pour la volaille crue et les crudités sans nettoyage-désinfection entre les deux','Cuire un poulet à 75°C à cœur','Réfrigérer les restes de sauce à moins de 4°C','Désinfecter le plan de travail avant de préparer une salade'],
+    a:0,
+    e:'La même planche cru/crudités = transfert direct de germes (Salmonella, Campylobacter) des volailles crues vers des aliments consommés sans cuisson. Le code couleur des planches existe précisément pour éviter cela. Les réponses B, C, D sont de bonnes pratiques.' },
+
+  { th:'T3', t:'vf',
+    q:'VRAI ou FAUX ?\n\nOn peut réchauffer un plat cuisiné plusieurs fois sans risque microbiologique, à condition d\'atteindre 63°C à cœur à chaque réchauffage.',
+    a:false,
+    e:'FAUX. En restauration commerciale, un plat cuisiné ne peut être réchauffé qu\'UNE SEULE FOIS. Chaque cycle refroidissement-réchauffage multiplie les risques. De plus, certaines toxines (staphylocoques, Bacillus cereus) sont thermostables : elles résistent à la cuisson même à 100°C.' },
+
+  // T4 – PMS & Contrôles (4 questions)
+  { th:'T4', t:'qcm',
+    q:'Le Plan de Maîtrise Sanitaire (PMS) est obligatoire pour tout établissement manipulant des denrées d\'origine animale. Quels sont ses 4 éléments obligatoires ?',
+    o:['Les menus de la semaine, les fiches fournisseurs, le planning du personnel, le bilan comptable',
+       'Les Bonnes Pratiques d\'Hygiène (BPH), la méthode HACCP, les procédures de traçabilité et le Plan de Nettoyage-Désinfection (PND)',
+       'Uniquement les températures enregistrées et les bons de livraison',
+       'Les certifications du chef, les recettes, le plan de salle, le registre des allergènes'],
+    a:1,
+    e:'Le PMS comprend obligatoirement : 1. Les BPH (personnel, locaux, approvisionnement). 2. La méthode HACCP (dangers, CCP, seuils critiques). 3. La traçabilité (amont et aval). 4. Le PND (plan de nettoyage-désinfection). Ces 4 éléments constituent le "paquet hygiène" européen.' },
+
+  { th:'T4', t:'vf',
+    q:'VRAI ou FAUX ?\n\nLes enregistrements de températures des appareils frigorifiques font partie des documents obligatoires du PMS et doivent être conservés au moins 1 an.',
+    a:true,
+    e:'VRAI. Les enregistrements de températures sont des preuves de maîtrise de la chaîne du froid, exigés par la méthode HACCP. Durée de conservation recommandée : 1 an minimum. Leur absence lors d\'un contrôle DDPP constitue une non-conformité majeure.' },
+
+  { th:'T4', t:'qcm',
+    q:'Lors d\'un auto-contrôle, un commis découvre que la chambre froide affiche +12°C au lieu de +4°C. Quelle est la procédure correcte ?',
+    o:['Attendre que la température redescende seule avant d\'informer le responsable',
+       'Transférer immédiatement les aliments dans un équipement fonctionnel ou sur glace — signaler au responsable — identifier les produits potentiellement compromis — consigner l\'incident dans le registre de non-conformités',
+       'Baisser le thermostat au maximum et attendre 30 minutes',
+       'Ne rien faire si la température est revenue à la normale dans l\'heure'],
+    a:1,
+    e:'Procédure incident chaîne du froid : 1. Sortir immédiatement les aliments. 2. Les transférer dans un équipement fonctionnel ou sur glace. 3. Signaler au responsable. 4. Évaluer les produits affectés. 5. Consigner dans le registre de non-conformités (date, heure, températures, actions correctives). 6. Appeler le technicien.' },
+
+  { th:'T4', t:'qcm',
+    q:'Les produits chimiques de nettoyage doivent être stockés en cuisine selon quelles règles obligatoires ?',
+    o:['Dans n\'importe quel placard, séparés des aliments par un rayonnage',
+       'Dans un local ou placard fermé, dédié aux produits chimiques, séparé physiquement des zones alimentaires, avec les Fiches de Données de Sécurité (FDS) accessibles à proximité',
+       'Dans la chambre froide si le produit nécessite une conservation au frais',
+       'À côté de l\'évier de la cuisine pour un accès pratique'],
+    a:1,
+    e:'Les produits chimiques doivent être stockés dans un local fermé, totalement séparé des zones de stockage alimentaire, avec les FDS (Fiches de Données de Sécurité) accessibles au personnel. Les FDS contiennent les informations de sécurité, premiers secours et compatibilité entre produits. Mélanger certains produits (ex : javel + acide) produit des gaz toxiques.' },
+
+];
+
+// ─── ÉTAT ────────────────────────────────────────────────────
+var cur=0, score=0, answered=false;
+var thSc={}, thTo={};
+var appName='';
+
+function initTh(){
+  Object.keys(TH).forEach(function(k){ thSc[k]=0; thTo[k]=0; });
+  QS.forEach(function(q){ thTo[q.th]++; });
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────
+var SCREENS=['s-home','s-question','s-results'];
+function show(id){
+  SCREENS.forEach(function(s){ document.getElementById(s).style.display='none'; });
+  document.getElementById(id).style.display='block';
+  document.getElementById('prog-wrap').style.display=(id==='s-question')?'block':'none';
+  window.scrollTo(0,0);
+}
+
+// ─── DÉMARRAGE ───────────────────────────────────────────────
+function tryStart(){
+  var n=document.getElementById('inp-name').value.trim();
+  if(!n||n.length<2){ document.getElementById('name-err').style.display='block'; document.getElementById('inp-name').focus(); return; }
+  document.getElementById('name-err').style.display='none';
+  appName=n; initTh(); cur=0; score=0; answered=false;
+  Object.keys(thSc).forEach(function(k){ thSc[k]=0; });
+  show('s-question'); showQ();
+}
+
+// ─── QUESTION ────────────────────────────────────────────────
+function showQ(){
+  var q=QS[cur]; answered=false;
+  var pct=Math.round(cur/QS.length*100);
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-txt').textContent='Question '+(cur+1)+' / '+QS.length;
+  document.getElementById('prog-pct').textContent=pct+' %';
+  var badge=document.getElementById('th-badge');
+  badge.style.background=TH[q.th].bg;
+  document.getElementById('th-lbl').textContent=TH[q.th].ic+' '+TH[q.th].n;
+  document.getElementById('q-num').textContent='Question '+(cur+1)+' sur '+QS.length;
+  document.getElementById('q-text').textContent=q.q;
+  var fb=document.getElementById('fb'); fb.className='fb'; fb.innerHTML='';
+  var nb=document.getElementById('nxt'); nb.className='nxt';
+  nb.textContent=cur<QS.length-1?'Continuer →':'Voir mes résultats 🏁';
+  var cont=document.getElementById('q-opts'); cont.innerHTML='';
+  if(q.t==='qcm'){
+    var wrap=document.createElement('div'); wrap.className='opts';
+    q.o.forEach(function(opt,i){
+      var btn=document.createElement('button'); btn.className='opt';
+      btn.innerHTML='<span class="ltr">'+['A','B','C','D'][i]+'</span><span>'+opt+'</span>';
+      btn.onclick=(function(idx,b){ return function(){ selQCM(idx,b); }; })(i,btn);
+      wrap.appendChild(btn);
+    });
+    cont.appendChild(wrap);
+  } else {
+    var w2=document.createElement('div'); w2.className='vf';
+    var tb=document.createElement('button'); tb.className='vfbtn';
+    tb.innerHTML='<span class="vi">✅</span>VRAI';
+    tb.onclick=(function(b){ return function(){ selVF(true,b); }; })(tb);
+    var fb2=document.createElement('button'); fb2.className='vfbtn';
+    fb2.innerHTML='<span class="vi">❌</span>FAUX';
+    fb2.onclick=(function(b){ return function(){ selVF(false,b); }; })(fb2);
+    w2.appendChild(tb); w2.appendChild(fb2); cont.appendChild(w2);
+  }
+  var card=document.querySelector('.card');
+  if(card){ card.style.animation='none'; card.offsetHeight; card.style.animation=''; }
+}
+
+function selQCM(i,btn){
+  if(answered)return; answered=true;
+  var q=QS[cur];
+  document.querySelectorAll('.opt').forEach(function(b){ b.disabled=true; });
+  var ok=(i===q.a);
+  if(ok){ btn.classList.add('ok'); score++; thSc[q.th]++; }
+  else{ btn.classList.add('ko'); document.querySelectorAll('.opt')[q.a].classList.add('show-ok'); }
+  showFB(ok,q.e);
+  document.getElementById('nxt').classList.add('on');
+}
+
+function selVF(val,btn){
+  if(answered)return; answered=true;
+  var q=QS[cur];
+  document.querySelectorAll('.vfbtn').forEach(function(b){ b.disabled=true; });
+  var ok=(val===q.a);
+  if(ok){ btn.classList.add('ok'); score++; thSc[q.th]++; }
+  else{ btn.classList.add('ko'); document.querySelectorAll('.vfbtn')[q.a===true?0:1].classList.add('show-ok'); }
+  showFB(ok,q.e);
+  document.getElementById('nxt').classList.add('on');
+}
+
+function showFB(ok,expl){
+  var fb=document.getElementById('fb');
+  fb.className='fb on '+(ok?'ok':'ko');
+  fb.innerHTML='<strong>'+(ok?'✅ Bonne réponse !':'❌ Mauvaise réponse.')+'</strong>'+
+    '<div class="expl">💡 '+expl+'</div>';
+}
+
+function nextQ(){ cur++; if(cur>=QS.length) showResults(); else showQ(); }
+
+// ─── RÉSULTATS ───────────────────────────────────────────────
+function showResults(){
+  show('s-results');
+  var pct=Math.round(score/QS.length*100);
+  var ring=document.getElementById('ring');
+  var bg,emoji,title,msg;
+  if(pct>=80){ bg='linear-gradient(135deg,#1A4A2A,#2D7A4A)'; emoji='🏆'; title='Excellent !'; msg='Très bonne maîtrise des règles d\'hygiène et de nettoyage. Vous êtes opérationnel en cuisine.'; }
+  else if(pct>=60){ bg='linear-gradient(135deg,#1A3A5C,#2272A8)'; emoji='👍'; title='Bon travail !'; msg='Bonne base. Quelques points à consolider avant la mise en pratique.'; }
+  else{ bg='linear-gradient(135deg,#5C1A1A,#A02020)'; emoji='💪'; title='À renforcer'; msg='Reprenez les fiches de procédures HACCP et les protocoles de nettoyage de votre établissement.'; }
+  ring.style.background=bg;
+  document.getElementById('r-score').textContent=score+'/'+QS.length;
+  document.getElementById('r-name').textContent='👤 '+appName;
+  document.getElementById('r-title').textContent=emoji+' '+title;
+  document.getElementById('r-msg').textContent=msg;
+  var cont=document.getElementById('th-results'); cont.innerHTML='';
+  Object.keys(TH).forEach(function(k){
+    var s=thSc[k], t=thTo[k], p=t>0?Math.round(s/t*100):0;
+    var cls=p>=75?'g':p<50?'l':'m';
+    cont.innerHTML+='<div class="th-row"><div class="th-top">'+
+      '<span class="th-name">'+TH[k].ic+' '+TH[k].n+'</span>'+
+      '<span class="th-sc">'+s+'/'+t+'</span></div>'+
+      '<div class="bar"><div class="bf '+cls+'" style="width:'+p+'%"></div></div></div>';
+  });
+}
+
+// ─── EMAIL ───────────────────────────────────────────────────
+function sendEmail(){
+  var pct=Math.round(score/QS.length*100);
+  var mention=pct>=80?'Excellent':pct>=60?'Bien':'À renforcer';
+  var date=''; try{ date=new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){}
+  var body='Résultats – Quiz Hygiène & Nettoyage GRETA\n===========================================\n\n';
+  body+='Apprenant : '+appName+'\nDate : '+date+'\nScore : '+score+'/'+QS.length+' ('+pct+'%) – '+mention+'\n\nDétail par thème :\n';
+  Object.keys(TH).forEach(function(k){
+    var s=thSc[k], t=thTo[k], p=t>0?Math.round(s/t*100):0;
+    body+=TH[k].n+' : '+s+'/'+t+' ('+p+'%) → '+(p>=75?'✓ OK':p<50?'✗ À renforcer':'~ Moyen')+'\n';
+  });
+  body+='\n-- Quiz GRETA Hygiène & Nettoyage en cuisine';
+  window.location.href='mailto:'+EMAIL
+    +'?subject='+encodeURIComponent('[Quiz Hygiène] '+appName+' – '+pct+'%')
+    +'&body='+encodeURIComponent(body);
+}
+
+function restart(){ show('s-home'); document.getElementById('inp-name').value=''; }
+</script>
+</body>
+</html>
